@@ -1,6 +1,7 @@
 # CST1510 Data App
 
-The CST1510 Data App is a Streamlit application which allows users to explore, search, sort and manage data through an interactive dashboard. It includes user registration and login, data visualisation, database management and an Ask AI feature to help users interact with the data.
+The CST1510 Data App is a Python-based Streamlit application that allows users to manage, view and explore COVID-19 country statistics. 
+It provides user registration and login, a data dashboard, record management and an AI assistant to help users understand the dataset.
 
 *Data:* COVID-19 by country from disease.sh https://disease.sh/v3/covid-19/countries
 
