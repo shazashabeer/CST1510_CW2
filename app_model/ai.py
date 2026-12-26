@@ -79,3 +79,23 @@ def ask_ai(question, df, api_key=None, history=None, client=None):
     except OpenAIError as error:
         return f"The AI service returned an error: {error}"
     return response.choices[0].message.content
+
+class AIManager:
+    """Manages questions and answers about the dataset."""
+    def __init__(self, df, api_key=None, history=None, client=None):
+        self.df = df
+        self.api_key = api_key
+        self.history = history or []
+        self.client = client
+
+    def build_summary(self):
+        return build_data_summary(self.df)
+
+    def ask(self, question):
+        return ask_ai(
+            question,
+            self.df,
+            self.api_key,
+            self.history,
+            self.client
+        )

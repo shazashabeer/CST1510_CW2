@@ -6,7 +6,7 @@ import os
 
 import streamlit as st
 
-from app_model.ai import AI_PROVIDER, ask_ai
+from app_model.ai import AI_PROVIDER, AIManager
 from app_model.db import connect_database
 from app_model.records import get_all_records
 from app_model.session import require_login
@@ -48,6 +48,7 @@ if df.empty:
 
 if "chat" not in st.session_state:
     st.session_state["chat"] = []
+assistant = AIManager(df, api_key, st.session_state["chat"])
 
 for message in st.session_state["chat"]:
     with st.chat_message(message["role"]):
@@ -58,7 +59,7 @@ if question:
     with st.chat_message("user"):
         st.write(question)
     with st.spinner("Thinking..."):
-        answer = ask_ai(question, df, api_key, st.session_state["chat"])
+        answer = assistant.ask(question)
     with st.chat_message("assistant"):
         st.write(answer)
     st.session_state["chat"] += [

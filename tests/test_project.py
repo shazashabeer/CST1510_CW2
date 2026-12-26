@@ -6,9 +6,9 @@ Run them from the CST1510_CW2 folder:  python -m pytest
 
 import pandas as pd
 
-from app_model.ai import ask_ai, build_data_summary
+from app_model.ai import AIManager, ask_ai, build_data_summary
 from app_model.db import connect_database
-from app_model.records import add_record, count_records, delete_record, get_all_records, search_records, update_record
+from app_model.records import DataManager, add_record, count_records, delete_record, get_all_records, search_records, update_record
 from app_model.schema import create_user_table
 from app_model.users import get_user, login_user, register_user
 
@@ -114,3 +114,27 @@ def test_ask_ai_sends_the_question_and_returns_the_answer():
 
 def test_ask_ai_without_a_key_does_not_crash():
     assert "No API key" in ask_ai("hi", pd.DataFrame({"x": [1]}))
+
+def test_data_manager(tmp_path):
+    conn = make_records(tmp_path)
+    manager = DataManager(conn)
+    assert manager.count_records() == 2
+    assert len(manager.get_all_records()) == 2
+    assert "name" in manager.get_columns()
+    assert len(manager.search_records("name", "a")) == 1
+    manager.add_record({"name": "c", "score": 3.0})
+    assert manager.count_records() == 3
+    manager.update_record(1, "score", 9.0)
+    assert manager.get_all_records().iloc[0]["score"] == 9.0
+    manager.delete_record(1)
+    assert manager.count_records() == 2
+    conn.close()
+
+def test_ai_manager():
+    client = FakeClient()
+    df = pd.DataFrame({"cases": [100, 200, 300]})
+    assistant = AIManager(df, client=client)
+    summary = assistant.build_summary()
+    assert "3 rows" in summary
+    answer = assistant.ask("How many rows?")
+    assert answer == "fake answer"
