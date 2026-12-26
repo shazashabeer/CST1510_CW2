@@ -3,7 +3,8 @@ main.py - Week 11: the home page. Register and log in here.
 
 Run it:  streamlit run main.py
 """
-
+from pathlib import Path
+from app_model.records import load_csv
 import streamlit as st
 
 from app_model.db import connect_database
@@ -16,6 +17,7 @@ init_session()
 
 conn = connect_database()
 create_user_table(conn)
+load_csv(conn, Path(__file__).parent / "DATA" / "raw.csv")
 
 st.title("CST1510 Data App")
 
